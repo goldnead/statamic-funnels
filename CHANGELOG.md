@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- The webhook `funnels.form_submitted` no longer carries bank details from a form: fields named like `account_no`, `acct_no`, `account_number`, `bank`, `konto`, `kto` or `blz` are dropped, as `iban` and `bic` already were. Part of the name is enough, so `datenbank` or `skonto` are dropped too.
+
 ## 1.40.0 — 2026-11-18
 
 ### Added

@@ -298,11 +298,31 @@ class WebhookManagerBridgeTest extends TestCase
             'cvv' => '123',
             'bic' => 'DEUTDEFF',
             'iban' => 'DE00',
+            'account_no' => '1234567',
+            'accountNo' => '1234567',
+            'bank' => 'Testbank',
+            'bank_name' => 'Testbank',
+            'Bankverbindung' => 'Testbank',
+            'account-number' => '1234567',
+            'Kontonummer' => '1234567',
+            'account_nr' => '1234567',
+            'acct_no' => '1234567',
+            'kto_nr' => '1234567',
+            'blz' => '50010517',
+            'account_type' => 'choir',
+            'account_notes' => 'x',
+            'direktor' => 'x',
             'password' => 'x',
             '_token' => 'x',
         ]));
 
-        $this->assertSame(['email' => 'k@example.com', 'phone' => '0171'], $payload['values']);
+        $this->assertSame([
+            'email' => 'k@example.com',
+            'phone' => '0171',
+            'account_type' => 'choir',
+            'account_notes' => 'x',
+            'direktor' => 'x',
+        ], $payload['values']);
     }
 
     #[Test]
