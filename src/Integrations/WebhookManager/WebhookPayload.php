@@ -396,7 +396,7 @@ final class WebhookPayload
         return array_filter(
             $values,
             static fn (string $key): bool => ! str_starts_with($key, '_')
-                && preg_match('/password|passwort|token|secret|iban|bic|card|kredit|karte|cvc|cvv/i', $key) !== 1,
+                && preg_match('/password|passwort|token|secret|iban|bic|bank|konto|(?<![a-z])kto|blz|acc(oun)?t[ _-]?(no(?!t)|nr|num)|card|kredit|karte|cvc|cvv/i', $key) !== 1,
             ARRAY_FILTER_USE_KEY,
         );
     }

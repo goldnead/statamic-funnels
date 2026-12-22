@@ -736,8 +736,9 @@ the same moment however often it is sent),
 **`values` is personal data.** It carries what the visitor typed on the capture step, under the
 field keys: `email`, `name`, the billing address (`street`, `postal_code`, `city`, `country`),
 `phone`, `company`, `vat_id`, the newsletter checkbox and every field the offer's checkout library
-defines. Held back are only framework fields (`_…`) and fields named like a secret or card data
-(password, token, secret, IBAN, BIC, card, Kredit(karte), CVC, CVV). Whoever points a hook at
+defines. Held back are only framework fields (`_…`) and fields named like a secret, bank or card data
+(password, token, secret, IBAN, BIC, bank, Konto/Kto, BLZ, account number, card, Kredit(karte),
+CVC, CVV; part of the name is enough). Whoever points a hook at
 `funnels.form_submitted` hands this data to the receiver, which then processes it on your behalf:
 that needs a data processing agreement with the receiver, as with any other processor.
 
