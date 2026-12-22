@@ -26,8 +26,9 @@ use Throwable;
  * **`form_submitted.values` is personal data.** It is what the visitor typed
  * on the capture step: address, and whatever else the step asks (billing
  * address, phone, company, VAT id, fields the offer defines). Only fields
- * named like a secret or card data are held back (password, token, secret,
- * IBAN, BIC, card, Kredit(karte), CVC, CVV) and framework fields (`_…`).
+ * named like a secret, bank or card data are held back (password, token,
+ * secret, IBAN, BIC, bank, Konto/Kto, BLZ, account number, card,
+ * Kredit(karte), CVC, CVV) and framework fields (`_…`).
  * Whoever points a hook at it hands that data to the receiver, which needs
  * a data processing agreement like any other processor.
  *
