@@ -26,14 +26,12 @@ use Goldnead\StatamicFunnels\Support\ProbePreview;
 use Goldnead\StatamicFunnels\Support\SavedCard;
 use Goldnead\StatamicFunnels\Support\Sibling;
 use Goldnead\StatamicFunnels\Support\Split;
-use Goldnead\StatamicFunnels\Support\SplitResults;
 use Goldnead\StatamicFunnels\Support\Tracking;
 use Goldnead\StatamicFunnels\Support\TrackingConsent;
 use Goldnead\StatamicOffers\Models\Offer;
 use Goldnead\StatamicPayments\Support\Catalogue;
 use Goldnead\StatamicPayments\Support\Subscriptions;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Statamic\Contracts\Entries\Entry;
@@ -287,23 +285,6 @@ class FunnelController
         // preview there is no visitor, so it is always A and nothing is written:
         // an editor clicking through their own funnel must not be counted into
         // their own experiment.
-        // Steht bei einem Test mit Automatik ein Gewinner fest? Gefragt hoechstens
-        // alle zehn Minuten je Schritt: die Auswertung ist ein paar Abfragen,
-        // und die muss nicht jeder Besucher bezahlen. Nie auf Kosten der Seite.
-        if (! $preview && Split::running($step) && SplitResults::auto($step)) {
-            try {
-                if (Cache::add('statamic-funnels:split-decide:'.$funnel->id.':'.$step->node_key, true, 600)) {
-                    SplitResults::decide($funnel, $step);
-                }
-            } catch (Throwable $e) {
-                Log::warning('statamic-funnels: der A/B-Test konnte nicht ausgewertet werden.', [
-                    'funnel' => $funnel->handle,
-                    'step' => $step->node_key,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        }
-
         $step->setRelation('funnel', $funnel);
 
         // **Die Kasse zeichnet unter der Marke des Angebots**, wie sie spaeter

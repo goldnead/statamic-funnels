@@ -6,6 +6,7 @@ use Goldnead\StatamicFunnels\Models\Funnel;
 use Goldnead\StatamicFunnels\Models\FunnelStep;
 use Goldnead\StatamicFunnels\Models\FunnelStepEvent;
 use Goldnead\StatamicFunnels\Models\FunnelVisit;
+use Goldnead\StatamicFunnels\Support\FunnelWalk;
 use Goldnead\StatamicFunnels\Support\Split;
 use Goldnead\StatamicFunnels\Support\SplitResults;
 use Goldnead\StatamicFunnels\Tests\TestCase;
@@ -270,6 +271,30 @@ class SplitGoalTest extends TestCase
             $visit = FunnelVisit::create(['funnel_id' => $funnel->id, 'token' => Str::random(32)]);
             $this->assertSame(Split::B, Split::variantFor($step, $visit));
         }
+    }
+
+    /**
+     * Niemand hat den Editor geoeffnet: der erste Besuch nach voller Stichprobe
+     * entscheidet selbst und bekommt schon den Gewinner.
+     */
+    #[Test]
+    public function schon_der_erste_besuch_nach_voller_stichprobe_sieht_den_gewinner(): void
+    {
+        $funnel = $this->deutlich();
+        // Ein Token, dessen Muenzwurf A ergibt: B kann nur vom Gewinner kommen.
+        // 32 Zeichen wie ein echtes Cookie, sonst wuerfelt der Server ein neues.
+        for ($i = 0; crc32($token = str_pad((string) $i, 32, 'x').':kasse') % 100 < 50; $i++);
+        $token = substr($token, 0, 32);
+        $this->assertNull($funnel->fresh()->meta['split_winners'] ?? null);
+
+        $this->withUnencryptedCookie(FunnelWalk::COOKIE, $token)->get('/f/kurs')->assertOk();
+        $this->withUnencryptedCookie(FunnelWalk::COOKIE, $token)->get('/f/kurs/kasse')
+            ->assertOk()
+            ->assertSee('Fassung B')
+            ->assertDontSee('Fassung A');
+
+        $this->assertSame('b', $funnel->fresh()->meta['split_winners']['kasse']['variant'] ?? null);
+        $this->assertSame('b', FunnelVisit::where('token', $token)->sole()->meta['variants']['kasse']);
     }
 
     #[Test]
