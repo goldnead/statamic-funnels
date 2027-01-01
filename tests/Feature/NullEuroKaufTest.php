@@ -39,6 +39,20 @@ class NullEuroKaufTest extends TestCase
         Log::shouldNotHaveReceived('error');
     }
 
+    /** Nach einem Käuferwechsel darf die verspätete Zahlung der ersten Person nicht bei der zweiten landen. */
+    #[Test]
+    public function eine_bezahlte_zahlung_die_der_besuch_vergessen_hat_wird_ihm_nicht_gutgeschrieben(): void
+    {
+        $this->kasse();
+        $this->bisZurKasse();
+        $this->asVisitor()->post('/f/kurs/kasse/advance', ['accept' => '1', 'confirmed' => '1']);
+        $this->besuch()->forceFill(['payment_id' => null, 'meta' => []])->save();
+
+        $this->bezahlen(Payment::query()->sole());
+
+        $this->assertSame(0, $this->besuch()->events()->where('event', FunnelStepEvent::ACCEPTED)->count());
+    }
+
     /** Der Ein-Klick-Weg bucht selbst; der Listener darf nicht ein zweites Mal melden. */
     #[Test]
     public function ein_ein_klick_kauf_ueber_null_euro_wird_nur_einmal_gemeldet(): void
