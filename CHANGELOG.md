@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- The Landkarte's Probelauf requests no longer answer 419 when the browser holds a second `XSRF-TOKEN` cookie (for example from a production site on the same parent domain): they send the Control Panel's session token as `X-CSRF-TOKEN`.
+
 ### Security
 
 - The webhook `funnels.form_submitted` no longer carries bank details from a form: fields named like `account_no`, `accNo`, `acc_number`, `acc_nr`, `account_nbr`, `account.no`, `acct_no`, `account_number`, `swift_code`, `bank`, `bankkonto`, `hausbank`, `konto`, `kto` or `blz` are dropped, as `iban` and `bic` already were. Part of the name is enough for the bank and account words. Harmless words that only contain such a part stay: `datenbank`, `bankett`, `sitzbank` and `skonto` now reach the webhook.
