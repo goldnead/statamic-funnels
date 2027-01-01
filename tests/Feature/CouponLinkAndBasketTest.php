@@ -6,7 +6,6 @@ use Goldnead\StatamicFunnels\Models\FunnelStep;
 use Goldnead\StatamicFunnels\Tests\Support\WalksAFunnel;
 use Goldnead\StatamicFunnels\Tests\TestCase;
 use Goldnead\StatamicOffers\Models\Coupon;
-use Goldnead\StatamicOffers\Models\Offer;
 use Goldnead\StatamicOffers\Support\Basket;
 use Goldnead\StatamicPayments\Models\Payment;
 use Goldnead\StatamicPayments\Support\FollowUp;
