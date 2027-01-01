@@ -4,6 +4,9 @@ namespace Goldnead\StatamicFunnels\Support;
 
 use Goldnead\StatamicFunnels\Models\FunnelStep;
 use Goldnead\StatamicFunnels\Models\FunnelVisit;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Showing two versions of a page and finding out which one works.
@@ -110,6 +113,12 @@ class Split
             return $stored;
         }
 
+        // Hier und nicht im Controller: die Fassung wird schon beim Ankommen
+        // notiert ({@see FunnelWalk::enter()}), und wer vorher nicht auswertet,
+        // gibt dem ersten Besucher nach voller Stichprobe noch die Verlierer-
+        // Fassung.
+        self::settle($step);
+
         // Steht ein Gewinner fest (F2), sehen neue Besucher nur noch ihn. Wer
         // schon eine Fassung hatte, behaelt sie: eine Seite, die mitten im Lauf
         // wechselt, waere ein zweiter Test, den niemand angelegt hat.
@@ -119,6 +128,30 @@ class Split
         $visit->forceFill(['meta' => $meta])->save();
 
         return $variant;
+    }
+
+    /**
+     * Steht bei einem Test mit Automatik ein Gewinner fest? Gefragt hoechstens
+     * alle zehn Minuten je Schritt: die Auswertung ist ein paar Abfragen, und
+     * die muss nicht jeder Besucher bezahlen. Nie auf Kosten der Seite.
+     */
+    protected static function settle(FunnelStep $step): void
+    {
+        if (! SplitResults::auto($step)) {
+            return;
+        }
+
+        try {
+            if (Cache::add('statamic-funnels:split-decide:'.$step->funnel->id.':'.$step->node_key, true, 600)) {
+                SplitResults::decide($step->funnel, $step);
+            }
+        } catch (Throwable $e) {
+            Log::warning('statamic-funnels: der A/B-Test konnte nicht ausgewertet werden.', [
+                'funnel' => $step->funnel?->handle,
+                'step' => $step->node_key,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
