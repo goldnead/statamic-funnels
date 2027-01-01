@@ -475,17 +475,4 @@ class CouponLinkAndBasketTest extends TestCase
             ->assertOk()
             ->assertSee('name="coupon" value=""', false);
     }
-
-    protected function zweiteKasse($funnel): void
-    {
-        Offer::create([
-            'handle' => 'cd', 'name' => 'Begleit-CD', 'product' => 'begleit-cd',
-            'slot' => 'standalone', 'active' => true,
-        ]);
-
-        $funnel->edges()->where('from_node_key', 'kasse')->where('from_output', 'accepted')->delete();
-        $funnel->steps()->create(['node_key' => 'zusatz', 'type' => 'offer', 'slug' => 'zusatz', 'config' => ['offer' => 'cd']]);
-        $funnel->edges()->create(['from_node_key' => 'kasse', 'to_node_key' => 'zusatz', 'from_output' => 'accepted']);
-        $funnel->edges()->create(['from_node_key' => 'zusatz', 'to_node_key' => 'finish_1', 'from_output' => 'accepted']);
-    }
 }

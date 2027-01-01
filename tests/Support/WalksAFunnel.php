@@ -62,6 +62,20 @@ trait WalksAFunnel
         return $funnel->fresh(['steps', 'edges']);
     }
 
+    /** Nach der Kasse ein zweites Angebot `zusatz` fuer den Ein-Klick-Kauf. */
+    protected function zweiteKasse($funnel): void
+    {
+        Offer::create([
+            'handle' => 'cd', 'name' => 'Begleit-CD', 'product' => 'begleit-cd',
+            'slot' => 'standalone', 'active' => true,
+        ]);
+
+        $funnel->edges()->where('from_node_key', 'kasse')->where('from_output', 'accepted')->delete();
+        $funnel->steps()->create(['node_key' => 'zusatz', 'type' => 'offer', 'slug' => 'zusatz', 'config' => ['offer' => 'cd']]);
+        $funnel->edges()->create(['from_node_key' => 'kasse', 'to_node_key' => 'zusatz', 'from_output' => 'accepted']);
+        $funnel->edges()->create(['from_node_key' => 'zusatz', 'to_node_key' => 'finish_1', 'from_output' => 'accepted']);
+    }
+
     protected function bisZurKasse(string $email = 'k@example.com', array $extra = []): void
     {
         $this->asVisitor()->get('/f/kurs');
