@@ -466,13 +466,16 @@ class FunnelController
         // not: it skipped `protect()`, `handlePrivateEntries()` and the entry's
         // `redirect` field, so a password-protected or date-gated page went out
         // in the clear the moment a funnel step pointed at it.
-        if ($entry = $this->entryFor($step, $context['entry'] ?? null)) {
+        // Beim Weiterleiten nach dem Kauf-Code nur die mitgelieferte Seite: ein
+        // Eintrag oder eine eigene Vorlage neben `redirect` wurde nie gezeigt
+        // und darf jetzt nicht in ein 404 oder eine Anmeldung fuehren.
+        if ($weiterNachCode === null && $entry = $this->entryFor($step, $context['entry'] ?? null)) {
             return (new DataResponse($entry))
                 ->with(['funnel' => $context])
                 ->toResponse(request());
         }
 
-        $template = $this->templateFor($step, $context['template'] ?? null);
+        $template = $weiterNachCode === null ? $this->templateFor($step, $context['template'] ?? null) : null;
 
         // A named template if the site has one, and a shipped fallback if not.
         // The fallback matters more than it looks: a funnel that renders nothing

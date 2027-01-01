@@ -9,6 +9,7 @@ use Goldnead\StatamicFunnels\Models\FunnelStep;
 use Goldnead\StatamicFunnels\Models\FunnelVisit;
 use Goldnead\StatamicPayments\Models\Payment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -140,15 +141,23 @@ class Tracking
         $settings = FunnelSettings::of($funnel);
         $darf = fn (?string $service): bool => TrackingConsent::state($request, $service)['granted'];
 
-        foreach (self::untrackedPurchases($visit) as [, $nodeKey]) {
-            $schritt = $nodeKey !== null ? $funnel->stepByKey($nodeKey) : null;
-            $eigener = $schritt?->config('tracking_purchase');
+        // Nach dem Kauf darf Tracking nie die Danke-Seite umwerfen.
+        try {
+            foreach (self::untrackedPurchases($visit) as [, $nodeKey]) {
+                $schritt = $nodeKey !== null ? $funnel->stepByKey($nodeKey) : null;
+                $eigener = $schritt?->config('tracking_purchase');
 
-            if (($settings['meta_pixel_id'] !== null && $darf(self::pixelService($settings)))
-                || ($settings['tracking_thanks'] !== null && $darf($settings['tracking_thanks_service']))
-                || (is_string($eigener) && trim($eigener) !== '' && $darf(FunnelSettings::service($schritt->config('tracking_purchase_service'))))) {
-                return true;
+                if (($settings['meta_pixel_id'] !== null && $darf(self::pixelService($settings)))
+                    || ($settings['tracking_thanks'] !== null && $darf($settings['tracking_thanks_service']))
+                    || (is_string($eigener) && trim($eigener) !== '' && $darf(FunnelSettings::service($schritt->config('tracking_purchase_service'))))) {
+                    return true;
+                }
             }
+        } catch (Throwable $e) {
+            Log::warning('statamic-funnels: der offene Kauf-Code konnte nicht geprueft werden.', [
+                'funnel' => $funnel->handle,
+                'error' => $e->getMessage(),
+            ]);
         }
 
         return false;

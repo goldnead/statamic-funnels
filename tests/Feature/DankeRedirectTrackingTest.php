@@ -4,6 +4,7 @@ namespace Goldnead\StatamicFunnels\Tests\Feature;
 
 use Goldnead\StatamicFunnels\Models\FunnelStep;
 use Goldnead\StatamicFunnels\Support\TrackingConsent;
+use Goldnead\StatamicFunnels\Tests\Support\ConsentTagProbe;
 use Goldnead\StatamicFunnels\Tests\Support\WalksAFunnel;
 use Goldnead\StatamicFunnels\Tests\TestCase;
 use Goldnead\StatamicPayments\Models\Payment;
@@ -55,6 +56,18 @@ class DankeRedirectTrackingTest extends TestCase
 
         // Beim zweiten Mal ist nichts mehr offen: sofort weiter wie bisher.
         $this->asVisitor()->get('/f/kurs/danke')->assertRedirect(self::ZIEL);
+    }
+
+    #[Test]
+    public function mit_consent_addon_laeuft_der_code_geparkt_vor_der_weiterleitung(): void
+    {
+        $this->kaufen(['tracking_thanks' => '<script>window.kauf = 1;</script>']);
+        TrackingConsent::resolveUsing(fn () => ['addon' => true, 'granted' => true]);
+        ConsentTagProbe::register();
+
+        $this->asVisitor()->get('/f/kurs/danke')->assertOk()
+            ->assertSee('data-consent-service="meta_pixel">window.kauf = 1;</script>', false)
+            ->assertSee(self::REFRESH, false);
     }
 
     #[Test]
