@@ -169,6 +169,26 @@ class BillingFieldsTest extends TestCase
     }
 
     #[Test]
+    public function ohne_billing_angabe_geht_die_zahlung_ohne_namen_an_den_anbieter(): void
+    {
+        // Kein `billing` am Schritt heisst `minimal`: kein Name wird verlangt.
+        // Die Zahlung muss ihn dann leer lassen, denn statamic-payments fuellt
+        // den Namen aus dem Checkout des Anbieters nur in eine leere Spalte.
+        $this->funnel('');
+        $this->offer();
+
+        $this->amSchritt('angaben')
+            ->post('/f/coaching-fokus/capture_1/advance', ['email' => 'maria@example.com'])
+            ->assertSessionHasNoErrors();
+        $this->amSchritt('angebot')->post('/f/coaching-fokus/offer_1/advance', ['accept' => 1, 'confirmed' => 1]);
+
+        $payment = Payment::query()->sole();
+
+        $this->assertSame('maria@example.com', $payment->email);
+        $this->assertEmpty($payment->name);
+    }
+
+    #[Test]
     public function auch_ein_upsell_ueber_die_gespeicherte_karte_traegt_die_anschrift(): void
     {
         $funnel = $this->funnel();
