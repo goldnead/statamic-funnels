@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- The first visitor after an A/B test had its full sample still saw the losing version: the version is written on arrival, before the winner had been evaluated. The evaluation now runs where the version is picked, so it also covers page steps on your own pages.
+- The first visitor after an A/B test had its full sample still saw the losing version: the version is written on arrival, before the winner had been evaluated. The evaluation now runs where the version is picked.
 
 - A thank-you step with a redirect swallowed the purchase tracking code. While a paid purchase still owes code (and consent allows it), the step now renders once and redirects after two seconds; otherwise it redirects immediately, as before.
 
