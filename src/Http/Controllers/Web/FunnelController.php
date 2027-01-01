@@ -238,11 +238,19 @@ class FunnelController
         // that has no form meant `completed_at` was never set in the ordinary
         // path: `FunnelCompleted` never fired, and "carry on where you left
         // off" sent people back to the thank-you page for ever.
+        $weiterNachCode = null;
+
         if ($step->type === 'finish' && ! $preview) {
             $this->walk->complete($visit, $step);
 
             if ($redirect = $step->config('redirect')) {
-                return redirect()->away((string) $redirect);
+                // Eine 302 fuehrt kein Skript aus. Ist noch ein Kauf-Code
+                // offen, kommt erst die Seite und dann die Weiterleitung.
+                if (! Tracking::owesPurchaseCode($funnel, $visit, request())) {
+                    return redirect()->away((string) $redirect);
+                }
+
+                $weiterNachCode = (string) $redirect;
             }
         }
 
@@ -439,6 +447,11 @@ class FunnelController
             ? ['head' => '', 'body' => '']
             : $this->trackingFor($funnel, $step, $visit, $context['offer'] ?? null);
 
+        if ($weiterNachCode !== null) {
+            // Zwei Sekunden, damit Zaehlpixel laden koennen.
+            $this->tracking['head'] .= "\n".'<meta http-equiv="refresh" content="2;url='.e($weiterNachCode).'">';
+        }
+
         // A step can point at a Statamic entry, and then *that* is the page:
         // its own template, its own content, its own page builder. The funnel
         // adds its context on top and otherwise stays out of the way.
@@ -453,13 +466,16 @@ class FunnelController
         // not: it skipped `protect()`, `handlePrivateEntries()` and the entry's
         // `redirect` field, so a password-protected or date-gated page went out
         // in the clear the moment a funnel step pointed at it.
-        if ($entry = $this->entryFor($step, $context['entry'] ?? null)) {
+        // Beim Weiterleiten nach dem Kauf-Code nur die mitgelieferte Seite: ein
+        // Eintrag oder eine eigene Vorlage neben `redirect` wurde nie gezeigt
+        // und darf jetzt nicht in ein 404 oder eine Anmeldung fuehren.
+        if ($weiterNachCode === null && $entry = $this->entryFor($step, $context['entry'] ?? null)) {
             return (new DataResponse($entry))
                 ->with(['funnel' => $context])
                 ->toResponse(request());
         }
 
-        $template = $this->templateFor($step, $context['template'] ?? null);
+        $template = $weiterNachCode === null ? $this->templateFor($step, $context['template'] ?? null) : null;
 
         // A named template if the site has one, and a shipped fallback if not.
         // The fallback matters more than it looks: a funnel that renders nothing
