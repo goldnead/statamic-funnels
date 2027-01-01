@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- A checkout over 0 (100 % coupon) now moves the walk past the offer step. The visit stayed on the checkout and logged "no step could be found for it" once per redemption, because the payment is already paid before the visit notes it.
+
 ### Security
 
 - The webhook `funnels.form_submitted` no longer carries bank details from a form: fields named like `account_no`, `accNo`, `acc_number`, `acc_nr`, `account_nbr`, `account.no`, `acct_no`, `account_number`, `swift_code`, `bank`, `bankkonto`, `hausbank`, `konto`, `kto` or `blz` are dropped, as `iban` and `bic` already were. Part of the name is enough for the bank and account words. Harmless words that only contain such a part stay: `datenbank`, `bankett`, `sitzbank` and `skonto` now reach the webhook.

@@ -165,6 +165,10 @@ class AdvanceOnPayment
             return $pending;
         }
 
-        return null;
+        // Paid before the visit could note it (a total of zero): the payment
+        // names its step itself.
+        $own = data_get($payment->meta, 'funnel_node_key');
+
+        return is_string($own) && $own !== '' ? $own : null;
     }
 }

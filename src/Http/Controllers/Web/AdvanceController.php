@@ -749,7 +749,12 @@ class AdvanceController
         // Aus welchem Lauf die Zahlung kommt. `payment_id` am Besuch zeigt nur
         // auf die juengste; der Webhook eines frueheren Kaufs im selben Lauf
         // findet seinen Besuch hierueber (Meta Purchase, F7).
-        $angaben = self::mitEinwilligung($angaben, ['meta' => ['funnel_visit_id' => (int) $visit->getKey()]]);
+        // Der Schritt steht mit drin, weil bei 0 Euro `PaymentPaid` noch in
+        // `Checkout::start` feuert, also vor `rememberPending()`.
+        $angaben = self::mitEinwilligung($angaben, ['meta' => [
+            'funnel_visit_id' => (int) $visit->getKey(),
+            'funnel_node_key' => $step->node_key,
+        ]]);
 
         // Die Gutschein-Bedingungen fuer die Folgezahlungen eines Abos
         // (statamic-offers 1.12, `Basket::paymentMeta()`). An die **erste**
