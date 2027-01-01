@@ -165,6 +165,11 @@ class AdvanceOnPayment
             return $pending;
         }
 
-        return null;
+        // Paid before the visit could note it (a total of zero): the payment
+        // names its step itself. Only then: money that arrives late may belong
+        // to somebody the visit has since forgotten (a change of buyer).
+        $own = (int) $payment->amount_cent === 0 ? data_get($payment->meta, 'funnel_node_key') : null;
+
+        return is_string($own) && $own !== '' ? $own : null;
     }
 }

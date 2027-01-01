@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- A checkout over 0 (100 % coupon) now moves the walk past the offer step. The visit stayed on the checkout and logged "no step could be found for it" once per redemption, because the payment is already paid before the visit notes it.
 - The Landkarte's Probelauf requests no longer answer 419 when the browser holds a second `XSRF-TOKEN` cookie (for example from a production site on the same parent domain): they send the Control Panel's session token as `X-CSRF-TOKEN`.
 
 ### Security

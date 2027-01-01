@@ -975,6 +975,13 @@ class AdvanceController
         // gibt der Korb die Einloesung zurueck (offers 1.12,
         // `releaseCoupon()`): ein Code mit einem einzigen Einsatz waere sonst
         // verbraucht, ohne dass jemand etwas gekauft hat.
+        //
+        // Nur hier steht der Schritt an der Zahlung: bei 0 Euro feuert
+        // `PaymentPaid` noch in `start()`, also vor `rememberPending()`. Der
+        // Ein-Klick-Weg oben bucht selbst und darf das nicht tragen, sonst
+        // wird der Kauf zweimal gemeldet.
+        $angaben = self::mitEinwilligung($angaben, ['meta' => ['funnel_node_key' => $step->node_key]]);
+
         try {
             $result = $plan
                 ? $this->subscriptions->start($basket->handles(), $kaeufer, $zurueck, $angaben, $basket->discount())
