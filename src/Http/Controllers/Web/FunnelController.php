@@ -238,11 +238,19 @@ class FunnelController
         // that has no form meant `completed_at` was never set in the ordinary
         // path: `FunnelCompleted` never fired, and "carry on where you left
         // off" sent people back to the thank-you page for ever.
+        $weiterNachCode = null;
+
         if ($step->type === 'finish' && ! $preview) {
             $this->walk->complete($visit, $step);
 
             if ($redirect = $step->config('redirect')) {
-                return redirect()->away((string) $redirect);
+                // Eine 302 fuehrt kein Skript aus. Ist noch ein Kauf-Code
+                // offen, kommt erst die Seite und dann die Weiterleitung.
+                if (! Tracking::owesPurchaseCode($funnel, $visit, request())) {
+                    return redirect()->away((string) $redirect);
+                }
+
+                $weiterNachCode = (string) $redirect;
             }
         }
 
@@ -438,6 +446,11 @@ class FunnelController
         $this->tracking = $preview
             ? ['head' => '', 'body' => '']
             : $this->trackingFor($funnel, $step, $visit, $context['offer'] ?? null);
+
+        if ($weiterNachCode !== null) {
+            // Zwei Sekunden, damit Zaehlpixel laden koennen.
+            $this->tracking['head'] .= "\n".'<meta http-equiv="refresh" content="2;url='.e($weiterNachCode).'">';
+        }
 
         // A step can point at a Statamic entry, and then *that* is the page:
         // its own template, its own content, its own page builder. The funnel
